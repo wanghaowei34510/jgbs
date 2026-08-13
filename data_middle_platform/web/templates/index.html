@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>监管报送 - Regulatory Reporting Platform</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<nav id="sidebar">
+  <div class="logo">
+    <h2>监管报送</h2>
+    <span class="version">v1.0</span>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-group">
+      <div class="nav-group-header expanded" data-group="platform">
+        <span class="icon">🗄️</span> 监管报送 <span class="arrow">▶</span>
+      </div>
+      <ul class="nav-sub-list open">
+        <li class="nav-sub-item active" data-tab="dashboard"><span class="icon">📊</span> 仪表盘</li>
+        <li class="nav-sub-item" data-tab="ingestion"><span class="icon">📥</span> 数据采集</li>
+        <li class="nav-sub-item" data-tab="storage"><span class="icon">💾</span> 存储计算</li>
+        <li class="nav-sub-item" data-tab="governance"><span class="icon">🔒</span> 治理安全</li>
+        <li class="nav-sub-item" data-tab="service"><span class="icon">🌐</span> 数据服务</li>
+        <li class="nav-sub-item" data-tab="organization"><span class="icon">👥</span> 组织团队</li>
+        <li class="nav-sub-item" data-tab="performance"><span class="icon">⚡</span> 性能优化</li>
+        <li class="nav-sub-item" data-tab="schedule"><span class="icon">⏰</span> 调度任务</li>
+      </ul>
+    </li>
+    <li class="nav-group">
+      <div class="nav-group-header" data-group="report">
+        <span class="icon">📈</span> 报表平台 <span class="arrow">▶</span>
+      </div>
+      <ul class="nav-sub-list">
+        <li class="nav-sub-item" data-tab="report"><span class="icon">📈</span> 报表管理</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="sidebar-footer">
+    <span class="hint" style="font-size:11px">监管报送 v1.0</span>
+  </div>
+</nav>
+
+<!-- 主内容区 -->
+<main id="content">
+
+  <!-- 顶部状态栏 -->
+  <header id="topbar">
+    <div class="status-bar">
+      <span id="data-status">暂无数据</span>
+      <span id="table-count">仓库: 0 表</span>
+      <span id="cache-hit">缓存命中率: --</span>
+    </div>
+    <div class="toast" id="toast"></div>
+  </header>
+
+  <!-- ===================== 仪表盘 ===================== -->
+  <section class="tab-content active" id="tab-dashboard">
+    <h1>仪表盘</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>当前数据</h3>
+        <div id="dash-data-info" class="card-body">暂无数据，请先导入或生成数据</div>
+      </div>
+      <div class="card">
+        <h3>数据仓库</h3>
+        <div id="dash-warehouse" class="card-body">加载中...</div>
+      </div>
+      <div class="card">
+        <h3>缓存统计</h3>
+        <div id="dash-cache" class="card-body">加载中...</div>
+      </div>
+      <div class="card">
+        <h3>性能概览</h3>
+        <div id="dash-perf" class="card-body">加载中...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 数据采集 ===================== -->
+  <section class="tab-content" id="tab-ingestion">
+    <h1>数据采集与接入</h1>
+
+    <!-- 数据源管理 -->
+    <div class="card" style="margin-bottom:16px">
+      <h3>数据源配置</h3>
+      <div class="card-body">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:12px">
+          <div><label>名称</label><input type="text" id="ds-name" placeholder="如: 业务库MySQL"></div>
+          <div><label>类型</label>
+            <select id="ds-type" onchange="toggleDsForm()">
+              <option value="database">数据库</option>
+              <option value="api">REST API</option>
+              <option value="file_url">远程文件 URL</option>
+              <option value="local_file">本地文件</option>
+              <option value="kafka">Kafka</option>
+            </select>
+          </div>
+          <div><label>描述</label><input type="text" id="ds-desc" placeholder="可选"></div>
+          <button class="btn btn-primary" onclick="addDatasource()">添加数据源</button>
+        </div>
+
+        <!-- 数据库配置表单 -->
+        <div id="ds-form-database" class="ds-form" style="display:none">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+            <div><label>驱动</label><select id="ds-driver"><option value="sqlite">SQLite</option><option value="mysql">MySQL</option><option value="postgresql">PostgreSQL</option></select></div>
+            <div><label>主机</label><input type="text" id="ds-host" value="localhost"></div>
+            <div><label>端口</label><input type="text" id="ds-port" value="3306" style="width:80px"></div>
+            <div><label>用户名</label><input type="text" id="ds-user" value="root"></div>
+            <div><label>密码</label><input type="password" id="ds-password"></div>
+            <div><label>数据库</label><input type="text" id="ds-database" placeholder="库名或 .db 文件"></div>
+          </div>
+        </div>
+
+        <!-- API 配置表单 -->
+        <div id="ds-form-api" class="ds-form" style="display:none">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+            <div><label>Base URL</label><input type="text" id="ds-base-url" placeholder="https://api.example.com"></div>
+            <div><label>Endpoint</label><input type="text" id="ds-endpoint" placeholder="/v1/data"></div>
+            <div><label>API Key</label><input type="text" id="ds-api-key" placeholder="可选"></div>
+            <div><label>数据Key</label><input type="text" id="ds-data-key" placeholder="JSON中数据列表的key"></div>
+          </div>
+        </div>
+
+        <!-- 远程文件 URL 配置 -->
+        <div id="ds-form-file_url" class="ds-form" style="display:none">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+            <div><label>URL</label><input type="text" id="ds-url" placeholder="https://example.com/data.csv" style="width:300px"></div>
+            <div><label>文件类型</label><select id="ds-url-type"><option value="csv">CSV</option><option value="json">JSON</option><option value="parquet">Parquet</option></select></div>
+          </div>
+        </div>
+
+        <!-- 本地文件配置 -->
+        <div id="ds-form-local_file" class="ds-form" style="display:none">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+            <div><label>文件路径</label><input type="text" id="ds-file-path" placeholder="D:/data/file.csv" style="width:300px"></div>
+            <div><label>文件类型</label><select id="ds-local-type"><option value="csv">CSV</option><option value="xlsx">Excel</option><option value="json">JSON</option><option value="parquet">Parquet</option></select></div>
+          </div>
+        </div>
+
+        <!-- Kafka 配置 -->
+        <div id="ds-form-kafka" class="ds-form" style="display:none">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+            <div><label>Servers</label><input type="text" id="ds-kafka-servers" value="localhost:9092"></div>
+            <div><label>Topic</label><input type="text" id="ds-kafka-topic" placeholder="topic_name"></div>
+            <div><label>Group ID</label><input type="text" id="ds-kafka-group" value="data_platform_group"></div>
+          </div>
+        </div>
+
+        <!-- 已配置数据源列表 -->
+        <div id="ds-list" style="margin-top:12px"><p class="hint">暂无数据源，请先添加</p></div>
+      </div>
+    </div>
+
+    <!-- 抽取映射配置 -->
+    <div class="card" style="margin-bottom:16px">
+      <h3>抽取映射配置</h3>
+      <div class="card-body">
+        <div id="extract-form" style="display:none;border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:12px;background:var(--bg)">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>映射名称</label><input type="text" id="ext-name" placeholder="如: 用户表同步"></div>
+            <div><label>数据源</label><select id="ext-ds"></select></div>
+            <div><label>仓库层级</label>
+              <select id="ext-layer">
+                <option value="ods">ODS (贴源层)</option>
+                <option value="dwd">DWD (明细层)</option>
+                <option value="dws">DWS (汇总层)</option>
+                <option value="ads">ADS (应用层)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>源表</label><input type="text" id="ext-src-table" placeholder="源表名"></div>
+            <div><label>抽取SQL</label><input type="text" id="ext-sql" placeholder="SELECT * FROM ... 留空则直接查源表全量" style="width:300px"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>目的表名</label><input type="text" id="ext-target-table" placeholder="写入仓库的表名"></div>
+            <div><label>描述</label><input type="text" id="ext-desc" placeholder="可选"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn btn-primary" onclick="saveExtractMapping()">保存映射</button>
+            <button class="btn" onclick="toggleExtractForm(false)">取消</button>
+          </div>
+          <input type="hidden" id="ext-edit-idx" value="-1">
+        </div>
+        <div style="margin-bottom:8px">
+          <button class="btn btn-primary" onclick="toggleExtractForm(true)">+ 新增映射</button>
+        </div>
+        <div id="extract-list"><p class="hint">暂无抽取映射配置</p></div>
+      </div>
+    </div>
+
+    <!-- 数据采集操作 -->
+    <div class="card-grid">
+      <div class="card">
+        <h3>快速采集</h3>
+        <div class="card-body">
+          <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+            <div><label>选择数据源</label><select id="pull-source"></select></div>
+            <div id="pull-query-box" style="display:none"><label>SQL / 表名</label><input type="text" id="pull-query" placeholder="SELECT * FROM ... 或表名"></div>
+            <button class="btn btn-primary" onclick="pullData()">采集数据</button>
+            <button class="btn" onclick="loadDsTables()">查看表列表</button>
+          </div>
+          <div id="pull-tables" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>导入本地文件</h3>
+        <div class="card-body">
+          <div class="upload-zone" id="upload-zone">
+            <p>拖拽文件到此处，或点击选择</p>
+            <p class="hint">支持 CSV / Excel / JSON / Parquet</p>
+            <input type="file" id="file-input" accept=".csv,.xlsx,.xls,.json,.parquet" hidden>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>ETL 清洗</h3>
+        <div class="card-body">
+          <label><input type="checkbox" id="etl-dedup"> 去重</label><br>
+          <label>去空值列: <input type="text" id="etl-null-cols" placeholder="如: id,name"></label><br>
+          <label>最小年龄: <input type="number" id="etl-min-age" value="" placeholder="留空跳过"></label><br>
+          <button class="btn btn-primary" onclick="runETL()" style="margin-top:8px">运行 ETL</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>数据预览 <button class="btn btn-sm" onclick="exportData('csv')">导出CSV</button> <button class="btn btn-sm" onclick="exportData('json')">导出JSON</button></h3>
+      <div class="card-body table-wrapper" id="data-preview">
+        <p class="hint">暂无数据</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 存储计算 ===================== -->
+  <section class="tab-content" id="tab-storage">
+    <h1>数据存储与计算</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>写入数据仓库</h3>
+        <div class="card-body">
+          <select id="sw-layer"><option value="ods">ODS (原始层)</option><option value="dwd">DWD (明细层)</option><option value="dws">DWS (汇总层)</option><option value="ads">ADS (应用层)</option></select>
+          <input type="text" id="sw-table" placeholder="表名">
+          <input type="text" id="sw-desc" placeholder="描述 (可选)">
+          <button class="btn btn-primary" onclick="writeWarehouse()">写入</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>读取 / 流转</h3>
+        <div class="card-body">
+          <select id="sr-layer"><option value="ods">ODS</option><option value="dwd">DWD</option><option value="dws">DWS</option><option value="ads">ADS</option></select>
+          <input type="text" id="sr-table" placeholder="表名">
+          <button class="btn btn-primary" onclick="readWarehouse()">读取</button>
+          <button class="btn" onclick="promoteLayer()">流转→下一层</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>聚合计算</h3>
+        <div class="card-body">
+          <input type="text" id="agg-group" placeholder="分组字段 (如 department)">
+          <input type="text" id="agg-col" placeholder="聚合列 (如 salary)">
+          <select id="agg-fn"><option value="mean">平均值</option><option value="sum">求和</option><option value="count">计数</option><option value="max">最大值</option><option value="min">最小值</option></select>
+          <button class="btn btn-primary" onclick="runAggregate()">计算</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>数据质量检查</h3>
+        <div class="card-body">
+          <button class="btn btn-primary" onclick="runQuality()">运行检查</button>
+          <div id="quality-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>仓库表列表</h3>
+      <div class="card-body" id="warehouse-tables"><p class="hint">加载中...</p></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>结果预览</h3>
+      <div class="card-body table-wrapper" id="storage-preview"><p class="hint">暂无数据</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 治理安全 ===================== -->
+  <section class="tab-content" id="tab-governance">
+    <h1>数据治理与安全</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>数据目录搜索</h3>
+        <div class="card-body">
+          <input type="text" id="catalog-keyword" placeholder="关键词">
+          <button class="btn btn-primary" onclick="searchCatalog()">搜索</button>
+          <div id="catalog-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>注册元数据</h3>
+        <div class="card-body">
+          <input type="text" id="meta-db" placeholder="数据库" value="demo">
+          <input type="text" id="meta-schema" placeholder="Schema" value="public">
+          <input type="text" id="meta-table" placeholder="表名">
+          <input type="text" id="meta-desc" placeholder="描述">
+          <input type="text" id="meta-owner" placeholder="负责人">
+          <input type="text" id="meta-cols" placeholder="列名 (逗号分隔)">
+          <button class="btn btn-primary" onclick="registerMeta()">注册</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>数据血缘</h3>
+        <div class="card-body">
+          <input type="text" id="lin-source" placeholder="来源表 (如 ods.users)">
+          <input type="text" id="lin-target" placeholder="目标表 (如 dwd.users)">
+          <select id="lin-transform"><option value="etl">ETL</option><option value="aggregate">聚合</option><option value="join">关联</option><option value="filter">过滤</option></select>
+          <button class="btn btn-primary" onclick="addLineage()">添加</button>
+          <hr>
+          <input type="text" id="lin-trace-table" placeholder="追溯表名">
+          <button class="btn" onclick="traceLineage('up')">↑ 上游</button>
+          <button class="btn" onclick="traceLineage('down')">↓ 下游</button>
+          <div id="lineage-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>权限管理</h3>
+        <div class="card-body">
+          <input type="text" id="perm-user" placeholder="用户名">
+          <input type="text" id="perm-roles" placeholder="角色 (如 admin,analyst)">
+          <button class="btn btn-primary" onclick="createUser()">创建用户</button>
+          <hr>
+          <select id="perm-check-type"><option value="read">read</option><option value="write">write</option><option value="delete">delete</option><option value="export">export</option></select>
+          <input type="text" id="perm-check-table" placeholder="表名 (可选)">
+          <button class="btn" onclick="checkPermission()">检查权限</button>
+          <div id="perm-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>数据脱敏</h3>
+        <div class="card-body">
+          <input type="text" id="mask-col" placeholder="脱敏列">
+          <select id="mask-strategy">
+            <option value="mask_phone">手机号脱敏</option>
+            <option value="mask_email">邮箱脱敏</option>
+            <option value="mask_name">姓名脱敏</option>
+            <option value="mask_id_card">身份证脱敏</option>
+            <option value="mask_all">全部遮蔽</option>
+            <option value="hash_value">哈希脱敏</option>
+          </select>
+          <button class="btn btn-primary" onclick="maskData()">执行脱敏</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>审计日志</h3>
+        <div class="card-body">
+          <button class="btn btn-primary" onclick="viewAudit()">查看日志</button>
+          <div id="audit-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 数据服务 ===================== -->
+  <section class="tab-content" id="tab-service">
+    <h1>数据服务化</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>JWT Token 管理</h3>
+        <div class="card-body">
+          <input type="text" id="token-user" placeholder="用户名">
+          <input type="text" id="token-roles" placeholder="角色 (逗号分隔)" value="viewer">
+          <button class="btn btn-primary" onclick="createToken()">生成 Token</button>
+          <div id="token-result" style="margin-top:8px;word-break:break-all"></div>
+          <hr>
+          <textarea id="token-verify-input" placeholder="粘贴 Token 进行验证" rows="2" style="width:100%"></textarea>
+          <button class="btn" onclick="verifyToken()">验证</button>
+          <div id="token-verify-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>注册数据服务</h3>
+        <div class="card-body">
+          <input type="text" id="svc-id" placeholder="API ID">
+          <input type="text" id="svc-name" placeholder="服务名称">
+          <input type="text" id="svc-endpoint" placeholder="端点 (如 /api/v1/users)">
+          <input type="text" id="svc-owner" placeholder="负责人">
+          <input type="text" id="svc-tags" placeholder="标签 (逗号分隔)">
+          <button class="btn btn-primary" onclick="registerService()">注册</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>搜索服务</h3>
+        <div class="card-body">
+          <input type="text" id="svc-search" placeholder="关键词">
+          <button class="btn btn-primary" onclick="searchService()">搜索</button>
+          <div id="svc-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 组织团队 ===================== -->
+  <section class="tab-content" id="tab-organization">
+    <h1>组织与团队</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>团队管理</h3>
+        <div class="card-body">
+          <input type="text" id="team-id" placeholder="团队ID">
+          <input type="text" id="team-name" placeholder="团队名称">
+          <input type="text" id="team-owner" placeholder="负责人">
+          <button class="btn btn-primary" onclick="createTeam()">创建团队</button>
+          <hr>
+          <input type="text" id="team-add-id" placeholder="团队ID">
+          <input type="text" id="team-add-user" placeholder="成员用户名">
+          <button class="btn" onclick="addTeamMember()">添加成员</button>
+          <div id="team-list" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>工作流任务</h3>
+        <div class="card-body">
+          <input type="text" id="task-name" placeholder="任务名称">
+          <select id="task-type"><option value="data_publish">数据发布</option><option value="data_sync">数据同步</option><option value="access_request">权限申请</option></select>
+          <input type="text" id="task-creator" placeholder="创建者">
+          <input type="text" id="task-assignee" placeholder="审批人">
+          <button class="btn btn-primary" onclick="createTask()">创建任务</button>
+          <hr>
+          <input type="text" id="task-approve-id" placeholder="任务ID">
+          <input type="text" id="task-approver" placeholder="审批人">
+          <button class="btn" onclick="approveTask()">审批通过</button>
+          <button class="btn" onclick="executeTask()">执行</button>
+          <div id="task-list" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 性能优化 ===================== -->
+  <section class="tab-content" id="tab-performance">
+    <h1>性能优化</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>缓存操作</h3>
+        <div class="card-body">
+          <input type="text" id="cache-key" placeholder="Key">
+          <input type="text" id="cache-value" placeholder="Value">
+          <button class="btn btn-primary" onclick="cacheSet()">SET</button>
+          <button class="btn" onclick="cacheGet()">GET</button>
+          <div id="cache-op-result" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>缓存统计</h3>
+        <div class="card-body" id="cache-stats">加载中...</div>
+      </div>
+      <div class="card">
+        <h3>性能报告</h3>
+        <div class="card-body" id="perf-report">加载中...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 报表平台 ===================== -->
+  <section class="tab-content" id="tab-report">
+    <h1>报表平台</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>创建报表</h3>
+        <div class="card-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>报表名称</label><input type="text" id="rpt-name" placeholder="如: 月度销售汇总"></div>
+            <div><label>报表类型</label>
+              <select id="rpt-type" onchange="toggleReportForm()">
+                <option value="table">表格报表</option>
+                <option value="summary">汇总报表</option>
+                <option value="aggregate">聚合报表</option>
+              </select>
+            </div>
+            <div><label>描述</label><input type="text" id="rpt-desc" placeholder="可选"></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>数据源层</label><select id="rpt-layer"><option value="">-- 当前数据 --</option><option value="ods">ODS</option><option value="dwd">DWD</option><option value="dws">DWS</option><option value="ads">ADS</option></select></div>
+            <div><label>表名</label><input type="text" id="rpt-table" placeholder="仓库表名 (留空用当前数据)"></div>
+          </div>
+          <div id="rpt-table-opts" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>显示列</label><input type="text" id="rpt-columns" placeholder="逗号分隔 (留空全部)"></div>
+          </div>
+          <div id="rpt-agg-opts" style="display:none;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>分组字段</label><input type="text" id="rpt-group-by" placeholder="如 department"></div>
+            <div><label>聚合列</label><input type="text" id="rpt-agg-col" placeholder="如 salary"></div>
+            <div><label>聚合方式</label><select id="rpt-agg-fn"><option value="count">计数</option><option value="sum">求和</option><option value="mean">平均值</option><option value="max">最大值</option><option value="min">最小值</option></select></div>
+          </div>
+          <button class="btn btn-primary" onclick="createReport()">创建报表</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>报表列表</h3>
+        <div class="card-body" id="report-list"><p class="hint">暂无报表</p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>报表预览 <button class="btn btn-sm" onclick="exportReport('csv')">导出CSV</button> <button class="btn btn-sm" onclick="exportReport('json')">导出JSON</button></h3>
+      <div class="card-body table-wrapper" id="report-preview"><p class="hint">请选择报表并生成</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== 调度任务 ===================== -->
+  <section class="tab-content" id="tab-schedule">
+    <h1>调度任务</h1>
+    <div class="card-grid">
+      <div class="card">
+        <h3>创建调度任务</h3>
+        <div class="card-body">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+            <div><label>任务名称</label><input type="text" id="sch-name" placeholder="如: 每日用户数据ETL"></div>
+            <div><label>任务类型</label>
+              <select id="sch-type" onchange="toggleScheduleForm()">
+                <option value="etl">ETL 加工</option>
+                <option value="data_sync">数据同步</option>
+                <option value="report_gen">报表生成</option>
+                <option value="warehouse_promote">层间流转</option>
+              </select>
+            </div>
+            <div><label>执行间隔(秒)</label><input type="number" id="sch-interval" value="60" min="5" style="width:80px"></div>
+            <div><label>描述</label><input type="text" id="sch-desc" placeholder="可选"></div>
+          </div>
+          <!-- ETL 配置 -->
+          <div id="sch-form-etl" class="sch-form">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+              <div><label>源表层级</label><select id="sch-src-layer"><option value="ods">ODS</option><option value="dwd">DWD</option><option value="dws">DWS</option></select></div>
+              <div><label>源表名</label><input type="text" id="sch-src-table" placeholder="users"></div>
+              <div><label>目标层级</label><select id="sch-tgt-layer"><option value="dwd">DWD</option><option value="dws">DWS</option><option value="ads">ADS</option></select></div>
+              <div><label>目标表名</label><input type="text" id="sch-tgt-table" placeholder="clean_users"></div>
+            </div>
+            <div style="margin-bottom:8px">
+              <label>ETL 步骤:</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+                <label><input type="checkbox" id="sch-etl-dedup"> 去重</label>
+                <label><input type="checkbox" id="sch-etl-filter-null"> 去空值</label>
+              </div>
+            </div>
+          </div>
+          <!-- 数据同步配置 -->
+          <div id="sch-form-data_sync" class="sch-form" style="display:none">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px">
+              <div><label>数据源</label><select id="sch-ds-name"><option value="">-- 选择数据源 --</option></select></div>
+              <div><label>查询SQL</label><input type="text" id="sch-sync-query" placeholder="SELECT * FROM ..." style="width:250px"></div>
+              <div><label>目标层级</label><select id="sch-sync-layer"><option value="ods">ODS</option><option value="dwd">DWD</option></select></div>
+              <div><label>目标表名</label><input type="text" id="sch-sync-table" placeholder="sync_data"></div>
+            </div>
+          </div>
+          <!-- 报表生成配置 -->
+          <div id="sch-form-report_gen" class="sch-form" style="display:none">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+              <div><label>报表</label><select id="sch-report-id"><option value="">-- 选择报表 --</option></select></div>
+            </div>
+          </div>
+          <!-- 层间流转配置 -->
+          <div id="sch-form-warehouse_promote" class="sch-form" style="display:none">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+              <div><label>源层级</label><select id="sch-promote-src-layer"><option value="ods">ODS</option><option value="dwd">DWD</option><option value="dws">DWS</option></select></div>
+              <div><label>源表名</label><input type="text" id="sch-promote-table" placeholder="表名"></div>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="createSchedule()" style="margin-top:8px">创建任务</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>任务列表</h3>
+        <div class="card-body" id="schedule-list"><p class="hint">暂无调度任务</p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>执行日志</h3>
+      <div class="card-body" id="schedule-logs"><p class="hint">请选择任务查看日志</p></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

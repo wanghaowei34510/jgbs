@@ -1,0 +1,22 @@
+# 数据中台核心依赖
+pandas>=1.5.0
+numpy>=1.23.0
+pyarrow>=10.0.0        # Parquet 支持
+openpyxl>=3.0.0        # Excel 支持
+
+# 数据库连接 (必须)
+sqlalchemy>=2.0.0
+pymysql>=1.0.0
+flask>=2.0.0
+
+# 数据库连接 (可选)
+# psycopg2-binary>=2.9.0
+
+# HTTP 请求 (可选)
+# requests>=2.28.0
+
+# 消息队列 (可选)
+# kafka-python>=2.0.0
+
+# Redis 缓存 (可选)
+# redis>=4.0.0

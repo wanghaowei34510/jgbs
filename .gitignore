@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Workspace data (运行时生成的数据)
+data_middle_platform/web/workspace/
+data_middle_platform/web/cache/
+
+# Test artifacts
+test_ac/
+
+# Qoder internal
+.qoder/
